@@ -83,5 +83,3 @@ Tags:
 - `latest`: latest build from `main`
 - `main`: latest build from `main`
 - `v1.2.3`: release tag, if published
-
-If `docker pull` returns an authorization or not found error, check whether the GitHub package is public.
