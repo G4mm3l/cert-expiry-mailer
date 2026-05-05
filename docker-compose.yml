@@ -1,0 +1,12 @@
+services:
+  cert-expiry-mailer:
+    image: ${CERT_EXPIRY_MAILER_IMAGE:-ghcr.io/g4mm3l/cert-expiry-mailer:latest}
+    container_name: cert-expiry-mailer
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - cert-expiry-state:/data
+
+volumes:
+  cert-expiry-state:

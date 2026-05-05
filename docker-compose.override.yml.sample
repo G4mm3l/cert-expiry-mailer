@@ -1,0 +1,8 @@
+services:
+  cert-expiry-mailer:
+    # Copy this file to docker-compose.override.yml for local overrides.
+    environment:
+      CHECK_INTERVAL_HOURS: "24"
+      REMINDER_DAYS_BEFORE: "7"
+    volumes:
+      - ./data:/data
