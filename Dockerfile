@@ -20,3 +20,4 @@ VOLUME ["/data"]
 USER appuser
 
 ENTRYPOINT ["python", "/app/app.py"]
+CMD []
