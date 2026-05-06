@@ -33,6 +33,7 @@ SMTP_USE_TLS = env("SMTP_USE_TLS", "true").lower() == "true"
 
 MAIL_FROM = env("MAIL_FROM", SMTP_USER)
 MAIL_TO = env("MAIL_TO", required=True)
+MAIL_REPLY_TO = env("MAIL_REPLY_TO")
 MAIL_SUBJECT_PREFIX = env("MAIL_SUBJECT_PREFIX", "[Certificate]")
 
 
@@ -67,6 +68,8 @@ def send_email_message(subject: str, body: str) -> None:
     msg = EmailMessage()
     msg["From"] = MAIL_FROM
     msg["To"] = MAIL_TO
+    if MAIL_REPLY_TO:
+        msg["Reply-To"] = MAIL_REPLY_TO
     msg["Subject"] = subject
     msg.set_content(body)
 

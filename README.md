@@ -73,6 +73,7 @@ docker run --rm --env-file .env -v cert-expiry-state:/data cert-expiry-mailer:lo
 | `SMTP_USE_TLS` | no | `true` | Enables STARTTLS |
 | `MAIL_FROM` | no | `SMTP_USER` | Sender address |
 | `MAIL_TO` | yes | | Recipient address |
+| `MAIL_REPLY_TO` | no | | Optional Reply-To address |
 | `MAIL_SUBJECT_PREFIX` | no | `[Certificate]` | Email subject prefix |
 | `STATE_FILE` | no | `/data/state.json` | File used to store reminder state |
 
@@ -89,3 +90,7 @@ Tags:
 - `latest`: latest build from `main`
 - `main`: latest build from `main`
 - `v1.2.3`: release tag, if published
+
+## License
+
+MIT
