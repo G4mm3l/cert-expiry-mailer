@@ -3,6 +3,7 @@ import os
 import socket
 import ssl
 import smtplib
+import sys
 import time
 from datetime import datetime, timezone
 from email.message import EmailMessage
@@ -62,23 +63,7 @@ def get_certificate_expiry(domain: str, port: int) -> datetime:
     return expiry.replace(tzinfo=timezone.utc)
 
 
-def send_mail(expiry: datetime, days_left: int) -> None:
-    subject = f"{MAIL_SUBJECT_PREFIX} Certificate for {DOMAIN} expires soon"
-
-    body = f"""Hello,
-
-the TLS/SSL certificate for this domain expires soon:
-
-Domain: {DOMAIN}
-Port: {PORT}
-Expiry date UTC: {expiry.strftime("%Y-%m-%d %H:%M:%S")}
-Days until expiry: {days_left}
-
-Please renew the certificate in time.
-
-Cert Expiry Mailer
-"""
-
+def send_email_message(subject: str, body: str) -> None:
     msg = EmailMessage()
     msg["From"] = MAIL_FROM
     msg["To"] = MAIL_TO
@@ -96,7 +81,7 @@ Cert Expiry Mailer
             print(f"Logging in to SMTP server as {SMTP_USER}.", flush=True)
             server.login(SMTP_USER, SMTP_PASSWORD)
 
-            print(f"Sending reminder mail to {MAIL_TO}.", flush=True)
+            print(f"Sending mail to {MAIL_TO}.", flush=True)
             server.send_message(msg)
 
     except smtplib.SMTPException as exc:
@@ -105,6 +90,46 @@ Cert Expiry Mailer
     except OSError as exc:
         print(f"SMTP CONNECTION ERROR: {exc}", flush=True)
         raise
+
+
+def send_mail(expiry: datetime, days_left: int) -> None:
+    subject = f"{MAIL_SUBJECT_PREFIX} Certificate for {DOMAIN} expires soon"
+
+    body = f"""Hello,
+
+the TLS/SSL certificate for this domain expires soon:
+
+Domain: {DOMAIN}
+Port: {PORT}
+Expiry date UTC: {expiry.strftime("%Y-%m-%d %H:%M:%S")}
+Days until expiry: {days_left}
+
+Please renew the certificate in time.
+
+Cert Expiry Mailer
+"""
+
+    send_email_message(subject, body)
+
+
+def send_test_mail() -> None:
+    now = datetime.now(timezone.utc)
+    subject = f"{MAIL_SUBJECT_PREFIX} SMTP test"
+
+    body = f"""Hello,
+
+this is a test email from Cert Expiry Mailer.
+
+If you received this message, the SMTP settings are working.
+
+Domain configuration: {DOMAIN}:{PORT}
+Sent at UTC: {now.strftime("%Y-%m-%d %H:%M:%S")}
+
+Cert Expiry Mailer
+"""
+
+    send_email_message(subject, body)
+    print("SMTP test mail sent.", flush=True)
 
 
 def should_send_reminder(expiry: datetime, days_left: int, state: dict) -> bool:
@@ -148,6 +173,15 @@ def check_once() -> None:
 
 
 def main() -> None:
+    if len(sys.argv) > 1:
+        command = sys.argv[1].lower()
+
+        if command == "mailertest":
+            send_test_mail()
+            return
+
+        raise RuntimeError(f"Unknown command: {sys.argv[1]}")
+
     while True:
         try:
             check_once()

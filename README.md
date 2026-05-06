@@ -24,6 +24,12 @@ Start the container:
 docker compose up -d
 ```
 
+Test the SMTP configuration by sending a test email:
+
+```powershell
+docker compose run --rm cert-expiry-mailer mailertest
+```
+
 The default image is:
 
 ```text
